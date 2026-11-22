@@ -1,0 +1,55 @@
+# --------------------------------------------------------------------------
+# Copyright 2026 VoroDeveloper
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://apache.org
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# --------------------------------------------------------------------------
+
+# Usar UTF-8 como codificación predeterminada para respuestas text/plain y text/html
+# y asociarla a estos tipos de archivos estáticos
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .yaml .yml .json .html
+
+# Evitar el listado de directorios
+Options -Indexes
+
+# Evitar que Apache intente adivinar rutas alternativas por extensión o nombre
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+
+# Bloquear el acceso a archivos cuyo nombre empieza por punto (p. ej. .env, .htaccess)
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Evitar la detección automática del tipo MIME y añadir una referencia de autoría
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header always set Link "<https://vorodeveloper.com/>; rel=author"
+</IfModule>
+
+# Reescritura interna de las rutas de la API hacia el controlador frontal
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Conservar la cabecera Authorization para una posible autenticación futura con tokens
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Reescribir internamente las peticiones que no correspondan a archivos o directorios reales
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

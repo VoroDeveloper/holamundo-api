@@ -1,0 +1,333 @@
+openapi: 3.1.0
+
+# --------------------------------------------------------------------------
+# Copyright 2026 VoroDeveloper
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://apache.org
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# --------------------------------------------------------------------------
+
+info:
+  title: Hola Mundo API
+  version: 1.0.0
+  description: >
+    API REST ligera desarrollada en PHP puro que ofrece el saludo «Hola mundo»
+    en 10 idiomas (Español (es), Català (ca), Euskara (eu), Galego (gl),Valencià (va),
+    Deutsch (de), English (en), Français (fr), Italiano (it), Português (pt)).
+    Devuelve cada saludo en formato JSON, en cuatro variantes tipográficas
+    (Normal, minúsculas, Tipo Título, MAYUSCULAS).
+    El servicio y el uso de la API alojada en vorodev.com es gratuito.
+  termsOfService: https://github.com/vorodeveloper/holamundo-api#atribución-y-términos-de-uso
+  contact:
+    name: VoroDeveloper
+    url: https://vorodeveloper.com
+    email: contact@vorodeveloper.com
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+
+servers:
+  - url: https://vorodev.com/api/holamundo
+    description: Servidor de producción
+
+tags:
+  - name: Información general
+    description: Metadatos del servicio y recursos disponibles para comenzar a usar la API.
+  - name: Idiomas soportados
+    description: Consulta del catálogo de idiomas disponibles y sus códigos.
+  - name: Saludos
+    description: Obtención de «Hola mundo» en un idioma concreto y en sus variantes tipográficas.
+
+paths:
+  /:
+    get:
+      tags:
+        - Información general
+      summary: Información general de la API
+      description: Devuelve metadatos básicos del servicio, endpoints disponibles y el catálogo de idiomas soportados.
+      operationId: obtenerInfoApi
+      responses:
+        '200':
+          description: Información de la API obtenida correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformacionApiResponse'
+        '405':
+          $ref: '#/components/responses/MetodoNoPermitido'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /idiomas:
+    get:
+      tags:
+        - Idiomas soportados
+      summary: Listar idiomas disponibles
+      description: Devuelve el número total y la lista de códigos e idiomas soportados por la API.
+      operationId: listarIdiomas
+      responses:
+        '200':
+          description: Lista de idiomas obtenida correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaIdiomasResponse'
+        '405':
+          $ref: '#/components/responses/MetodoNoPermitido'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /{codigoIdioma}:
+    get:
+      tags:
+        - Saludos
+      summary: Obtener saludo por idioma
+      description: >
+        Devuelve el saludo «Hola mundo» en el idioma especificado junto con sus
+        variantes tipográficas. El parámetro no distingue entre mayúsculas y minúsculas.
+      operationId: obtenerSaludoPorIdioma
+      parameters:
+        - name: codigoIdioma
+          in: path
+          required: true
+          description: Código internacional del idioma (ISO 639-1 / BCP 47).
+          schema:
+            type: string
+            enum:
+              - es
+              - ca
+              - eu
+              - gl
+              - va
+              - de
+              - en
+              - fr
+              - it
+              - pt
+            examples:
+              - es
+      responses:
+        '200':
+          description: Saludo encontrado y formateado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaludoResponse'
+        '404':
+          description: Código de idioma no soportado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorIdiomaNoSoportado'
+        '405':
+          $ref: '#/components/responses/MetodoNoPermitido'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+components:
+  schemas:
+    InformacionApiResponse:
+      type: object
+      required:
+        - servicio
+        - endpoints
+        - idiomasDisponibles
+      properties:
+        servicio:
+          type: string
+          description: Nombre del servicio.
+          examples:
+            - Hola mundo API
+        endpoints:
+          type: object
+          required:
+            - informacionApi
+            - listadoIdiomas
+            - obtenerSaludo
+          properties:
+            informacionApi:
+              type: string
+              description: Ruta de información general de la API.
+              examples:
+                - /
+            listadoIdiomas:
+              type: string
+              description: Ruta para listar los idiomas disponibles.
+              examples:
+                - /idiomas
+            obtenerSaludo:
+              type: string
+              description: Plantilla de ruta para obtener un saludo por idioma.
+              examples:
+                - /{codigoIdioma}
+        idiomasDisponibles:
+          type: array
+          description: Idiomas admitidos por la API.
+          items:
+            $ref: '#/components/schemas/IdiomaItem'
+
+    IdiomaItem:
+      type: object
+      required:
+        - codigo
+        - idioma
+      properties:
+        codigo:
+          type: string
+          description: Código internacional del idioma.
+          examples:
+            - es
+        idioma:
+          type: string
+          description: Nombre nativo del idioma.
+          examples:
+            - Español
+
+    SaludoResponse:
+      type: object
+      required:
+        - codigo
+        - idioma
+        - saludo
+      properties:
+        codigo:
+          type: string
+          examples:
+            - es
+        idioma:
+          type: string
+          examples:
+            - Español
+        saludo:
+          type: object
+          required:
+            - original
+            - minusculas
+            - titulo
+            - mayusculas
+          properties:
+            original:
+              type: string
+              description: Saludo original en formato oración estándar.
+              examples:
+                - Hola mundo
+            minusculas:
+              type: string
+              description: Saludo completamente en minúsculas.
+              examples:
+                - hola mundo
+            titulo:
+              type: string
+              description: Saludo con la primera letra de cada palabra en mayúscula.
+              examples:
+                - Hola Mundo
+            mayusculas:
+              type: string
+              description: Saludo completamente en mayúsculas.
+              examples:
+                - HOLA MUNDO
+
+    ListaIdiomasResponse:
+      type: object
+      required:
+        - total
+        - idiomas
+      properties:
+        total:
+          type: integer
+          description: Cantidad total de idiomas disponibles.
+          examples:
+            - 10
+        idiomas:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdiomaItem'
+
+    ErrorBase:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - tipo
+            - mensaje
+          properties:
+            tipo:
+              type: string
+              examples:
+                - ENDPOINT_NO_ENCONTRADO
+            mensaje:
+              type: string
+              examples:
+                - Endpoint no encontrado.
+
+    ErrorIdiomaNoSoportado:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - tipo
+            - mensaje
+            - detalles
+          properties:
+            tipo:
+              type: string
+              examples:
+                - IDIOMA_NO_SOPORTADO
+            mensaje:
+              type: string
+              examples:
+                - Código de idioma 'xx' no soportado.
+            detalles:
+              type: object
+              required:
+                - idiomasDisponibles
+              properties:
+                idiomasDisponibles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/IdiomaItem'
+
+  responses:
+    ErrorInterno:
+      description: Error inesperado durante el procesamiento de la solicitud.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBase'
+          example:
+            error:
+              tipo: ERROR_INTERNO_DEL_SERVIDOR
+              mensaje: Error interno del servidor
+
+    MetodoNoPermitido:
+      description: Método HTTP no permitido para este endpoint
+      headers:
+        Allow:
+          description: Métodos HTTP soportados por el recurso.
+          schema:
+            type: string
+            examples:
+              - GET
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBase'
+          example:
+            error:
+              tipo: METODO_NO_PERMITIDO
+              mensaje: Método POST no permitido para este endpoint.
