@@ -28,6 +28,8 @@ Para cada idioma, devuelve el saludo en los siguientes formatos:
 
 Diseñada siguiendo estándares HTTP modernos: arquitectura Front Controller, autoloading PSR-4, cabeceras CORS, gestión semántica de códigos de estado (`200`, `204`, `404`, `405` con cabecera `Allow`) y respuestas de error estructuradas.
 
+[![Run in Postman](https://img.shields.io/badge/Run_in_Postman-VoroDeveloper_APIs-FF6C37?logo=postman)](https://www.postman.com/vorodev/vorodeveloper-apis)
+
 ---
 
 🌐 **Demo en producción:**
@@ -383,6 +385,7 @@ php stats.php 202611
 
 - **Documentación interactiva:** [https://vorodev.com/api/holamundo/docs/](https://vorodev.com/api/holamundo/docs/)
 
+- **Colección en Postman:** [https://www.postman.com/vorodev/vorodeveloper-apis](https://www.postman.com/vorodev/vorodeveloper-apis)
 
 ---
 
