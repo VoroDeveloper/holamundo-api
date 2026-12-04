@@ -1,9 +1,8 @@
 # Hola Mundo API
 
-API REST ligera desarrollada en **PHP 8.1+ puro** (sin frameworks) que devuelve el saludo **`Hola mundo`** en múltiples idiomas y formatos tipográficos en formato JSON.
+API REST ligera desarrollada en **PHP 8.1+ puro** (sin frameworks), especializada en las lenguas vivas, dialectos y variedades regionales vinculadas históricamente a España. El catálogo reúne **38 entradas**, todas con su autónimo, denominación en castellano, territorio asociado y el saludo escrito en cuatro formatos tipográficos.
 
-Para cada idioma, devuelve el saludo en los siguientes formatos:
-
+Cada saludo se devuelve en los siguientes formatos:
 | Formato | Resultado |
 | :--- | :--- |
 | Original | `Hola mundo` |
@@ -11,22 +10,15 @@ Para cada idioma, devuelve el saludo en los siguientes formatos:
 | Tipo Título | `Hola Mundo` |
 | MAYÚSCULAS | `HOLA MUNDO` |
 
-#### Idiomas soportados
+### Estándares lingüísticos soportados
 
-| Código | Idioma | Saludo base |
-| :--- | :--- | :--- |
-| `es` | Español | Hola mundo |
-| `ca` | Català | Hola món |
-| `eu` | Euskara | Kaixo mundua |
-| `gl` | Galego | Ola mundo |
-| `va` | Valencià | Hola món |
-| `de` | Deutsch | Hallo Welt |
-| `en` | English | Hello world |
-| `fr` | Français | Bonjour le monde |
-| `it` | Italiano | Ciao mondo |
-| `pt` | Português | Olá mundo |
+El catálogo emplea estándares internacionales **BCP 47 (RFC 5646)** organizados en cuatro niveles:
+- **6 lenguas con código ISO 639-1** (`an`, `ca`, `es`, `eu`, `gl`, `oc`).
+- **6 lenguas con código ISO 639-3** (`ast`, `ext`, `fax`, `lad`, `rif`, `rmq`).
+- **3 variantes oficiales registradas en IANA** (`ca-valencia`, `eu-biscayan`, `oc-aranes`).
+- **23 variedades dialectales y hablas locales** mediante etiquetas privadas `-x-` (`an-x-cheso`, `es-x-andaluz`, `eu-x-zuberoa`, `pt-x-olivenza`, etc.), definidas específicamente para este catálogo.
 
-Diseñada siguiendo estándares HTTP modernos: arquitectura Front Controller, autoloading PSR-4, cabeceras CORS, gestión semántica de códigos de estado (`200`, `204`, `404`, `405` con cabecera `Allow`) y respuestas de error estructuradas.
+Diseñada siguiendo buenas prácticas HTTP modernas: arquitectura Front Controller, autoloading PSR-4, cabeceras CORS, gestión semántica de códigos de estado (`200`, `204`, `404`, `405` con cabecera `Allow`) y respuestas de error estructuradas.
 
 [![Run in Postman](https://img.shields.io/badge/Run_in_Postman-VoroDeveloper_APIs-FF6C37?logo=postman)](https://www.postman.com/vorodev/vorodeveloper-apis)
 
@@ -43,9 +35,9 @@ Diseñada siguiendo estándares HTTP modernos: arquitectura Front Controller, au
 ## Requisitos
 
 - **PHP** 8.1 o superior
-- **Extensión PHP** `mbstring` (necesaria para transformaciones UTF-8 con tildes)
+- **Extensión PHP** `mbstring` (necesaria para transformaciones UTF-8 con tildes y caracteres especiales)
 - **Composer 2** (para generar el autoload PSR-4; la API no requiere dependencias de terceros en producción)
-- **PHPUnit 10.5** (dependencia de desarrollo, se instala con Composer para ejecutar las pruebas)
+- **PHPUnit 10.5** (dependencia de desarrollo para ejecutar la suite de pruebas)
 - **Apache** con `mod_rewrite` activado (para despliegue en producción)
 
 ---
@@ -65,7 +57,7 @@ composer install
 php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-> **Nota:** Pasar `public/index.php` como router permite que el servidor embebido redirija al Front Controller todas las rutas que no correspondan a archivos estáticos existentes.
+> **Nota:** Pasar `public/index.php` como router permite que el servidor integrado dirija al Front Controller las rutas de la API y sirva directamente los recursos estáticos existentes, incluida la documentación.
 
 3. Prueba la API desde otra terminal:
 
@@ -77,7 +69,7 @@ curl -i http://127.0.0.1:8000/es
 
 ## Pruebas
 
-Las pruebas unitarias verifican el servicio de saludos: idiomas admitidos y no admitidos, normalización de códigos, lista de idiomas y transformaciones de texto con caracteres acentuados.
+Las pruebas unitarias verifican el servicio de saludos: idiomas admitidos y no admitidos, normalización de códigos, listado del catálogo y transformaciones de texto con caracteres acentuados.
 
 Instala las dependencias de desarrollo desde la raíz del proyecto y ejecuta PHPUnit:
 
@@ -86,19 +78,19 @@ composer install
 ./vendor/bin/phpunit --configuration phpunit.xml
 ```
 
-La suite se ejecuta manualmente y no requiere iniciar el servidor HTTP. PHPUnit es una dependencia de desarrollo; no es necesaria para ejecutar la API en producción.
+La suite se ejecuta manualmente y no requiere iniciar el servidor HTTP. PHPUnit es una dependencia de desarrollo y no es necesaria en producción.
 
 ---
 
 ## Despliegue en producción
 
-Desde la raíz del proyecto, ejecuta el script para preparar una copia de producción en la carpeta hermana `holamundo-api-prod`:
+Desde la raíz del proyecto, ejecuta el script para preparar una copia limpia de producción en la carpeta hermana `holamundo-api-prod`:
 
 ```bash
 ./build-production.sh
 ```
 
-El script requiere Composer y PHPUnit instalado en el proyecto. Primero ejecuta la suite de pruebas y, si alguna falla, se detiene sin crear la copia de producción. Si todas pasan, prepara los elementos de ejecución: `public/` (API y documentación pública), `src/`, `stats.php`, `vendor/` generado con dependencias de producción, `composer.json` y `composer.lock`. No se copian README, pruebas, cachés, logs locales, configuración IDE, archivos `.env`, `LICENSE` ni `NOTICE`. Si la carpeta de destino ya existe, el script se detiene sin sobrescribirla.
+El script requiere tener Composer y PHPUnit instalados en el proyecto. Primero ejecuta la suite de pruebas y, si alguna falla, se detiene sin crear la copia de producción. Si todas pasan, prepara los elementos de ejecución: `public/` (API y documentación pública), `src/`, `stats.php`, `vendor/` generado con dependencias de producción, `composer.json` y `composer.lock`. No se copian README, pruebas, cachés, logs locales, configuración IDE, archivos `.env`, `LICENSE` ni `NOTICE`. Si la carpeta de destino ya existe, el script se detiene sin sobrescribirla.
 
 Al desplegar, puedes elegir entre dos opciones:
 
@@ -118,6 +110,7 @@ En ambos casos, conserva la estructura de directorios que espera el despliegue. 
 
 - **Producción:** [https://vorodev.com/api/holamundo](https://vorodev.com/api/holamundo)
 
+---
 
 ### 1. Información general de la API
 
@@ -131,14 +124,8 @@ GET /
 
   - **Producción:** `GET` [https://vorodev.com/api/holamundo](https://vorodev.com/api/holamundo)
 
-Devuelve información general del servicio, las rutas disponibles y la lista de idiomas y lenguas cooficiales soportados.
+Devuelve información general del servicio, las rutas disponibles y la lista de lenguas disponibles, con nombre propio, nombre en castellano y territorio asociado.
 
-
-#### Ejemplo de petición
-
-```http
-GET https://vorodev.com/api/holamundo
-```
 
 #### Respuesta `200 OK`
 
@@ -151,19 +138,23 @@ GET https://vorodev.com/api/holamundo
     "obtenerSaludo": "/{codigoIdioma}"
   },
   "idiomasDisponibles": [
-    { "codigo": "es", "idioma": "Español" },
-    { "codigo": "ca", "idioma": "Català" },
-    { "codigo": "eu", "idioma": "Euskara" },
-    { "codigo": "gl", "idioma": "Galego" },
-    { "codigo": "va", "idioma": "Valencià" },
-    { "codigo": "de", "idioma": "Deutsch" },
-    { "codigo": "en", "idioma": "English" },
-    { "codigo": "fr", "idioma": "Français" },
-    { "codigo": "it", "idioma": "Italiano" },
-    { "codigo": "pt", "idioma": "Português" }
+    { "codigo": "an", "idioma": "Aragonés", "nombre_castellano": "aragonés", "territorio": "Aragón" },
+    ...
+    { "codigo": "oc", "idioma": "Occitan", "nombre_castellano": "occitano", "territorio": "Valle de Arán, Cataluña" },
+    { "codigo": "ast", "idioma": "Asturianu", "nombre_castellano": "asturiano", "territorio": "Asturias y áreas limítrofes" },
+    ...
+    { "codigo": "rmq", "idioma": "Caló", "nombre_castellano": "caló", "territorio": "Comunidades romaníes de España" },
+    { "codigo": "ca-valencia", "idioma": "Valencià", "nombre_castellano": "valenciano", "territorio": "Comunidad Valenciana" },
+    ...
+    { "codigo": "oc-aranes", "idioma": "Aranés", "nombre_castellano": "aranés", "territorio": "Valle de Arán, Cataluña" },
+    { "codigo": "an-x-ansotano", "idioma": "Ansotano", "nombre_castellano": "ansotano", "territorio": "Valle de Ansó, Aragón" },
+    ...
+    { "codigo": "pt-x-olivenza", "idioma": "Português oliventino", "nombre_castellano": "portugués oliventino", "territorio": "Olivenza, Extremadura" }
   ]
 }
 ```
+
+> *Nota: El array `idiomasDisponibles` real contiene las 38 entradas; el ejemplo está abreviado.*
 
 ---
 
@@ -179,34 +170,32 @@ GET /idiomas
 
   - **Producción:** `GET` [https://vorodev.com/api/holamundo/idiomas](https://vorodev.com/api/holamundo/idiomas)
 
-Devuelve el total y el catálogo completo de códigos e idiomas soportados por la API.
+Devuelve el total y el catálogo completo de códigos, nombres propios, nombres en castellano y territorios asociados.
 
-
-#### Ejemplo de petición
-
-```http
-GET https://vorodev.com/api/holamundo/idiomas
-```
 
 #### Respuesta `200 OK`
 
 ```json
 {
-  "total": 10,
+  "total": 38,
   "idiomas": [
-    { "codigo": "es", "idioma": "Español" },
-    { "codigo": "ca", "idioma": "Català" },
-    { "codigo": "eu", "idioma": "Euskara" },
-    { "codigo": "gl", "idioma": "Galego" },
-    { "codigo": "va", "idioma": "Valencià" },
-    { "codigo": "de", "idioma": "Deutsch" },
-    { "codigo": "en", "idioma": "English" },
-    { "codigo": "fr", "idioma": "Français" },
-    { "codigo": "it", "idioma": "Italiano" },
-    { "codigo": "pt", "idioma": "Português" }
+    { "codigo": "an", "idioma": "Aragonés", "nombre_castellano": "aragonés", "territorio": "Aragón" },
+    ...
+    { "codigo": "oc", "idioma": "Occitan", "nombre_castellano": "occitano", "territorio": "Valle de Arán, Cataluña'" },
+    { "codigo": "ast", "idioma": "Asturianu", "nombre_castellano": "asturiano", "territorio": "Asturias y áreas limítrofes" },
+    ...
+    { "codigo": "rmq", "idioma": "Caló", "nombre_castellano": "caló", "territorio": "Comunidades romaníes de España" },
+    { "codigo": "ca-valencia", "idioma": "Valencià", "nombre_castellano": "valenciano", "territorio": "Comunidad Valenciana" },
+    ...
+    { "codigo": "oc-aranes", "idioma": "Aranés", "nombre_castellano": "aranés", "territorio": "Valle de Arán, Cataluña" },
+    { "codigo": "an-x-ansotano", "idioma": "Ansotano", "nombre_castellano": "ansotano", "territorio": "Valle de Ansó, Aragón" },
+    ...
+    { "codigo": "pt-x-olivenza", "idioma": "Português oliventino", "nombre_castellano": "portugués oliventino", "territorio": "Olivenza, Extremadura" }
   ]
 }
 ```
+
+> *Nota: La respuesta real contiene las 38 entradas; el ejemplo está abreviado.*
 
 ---
 
@@ -222,16 +211,10 @@ GET /{codigoIdioma}
 
   - **Producción:** `GET` [https://vorodev.com/api/holamundo/es](https://vorodev.com/api/holamundo/es)
 
-Devuelve el saludo en distintos formatos en el idioma indicado.
+Devuelve el saludo en sus cuatro formatos (Original, minúsculas, Tipo Titulo, MAYÚSCULAS) junto con el nombre propio, el nombre en castellano y el territorio asociado.
 
-`{codigoIdioma}` es **insensibles a mayúsculas/minúsculas** (*case-insensitive*).
+`{codigoIdioma}` no distingue entre mayúsculas y minúsculas.
 
-
-#### Ejemplo de petición
-
-```http
-GET https://vorodev.com/api/holamundo/es
-```
 
 #### Respuesta `200 OK`
 
@@ -239,6 +222,8 @@ GET https://vorodev.com/api/holamundo/es
 {
   "codigo": "es",
   "idioma": "Español",
+  "nombre_castellano": "español",
+  "territorio": "Toda España",
   "saludo": {
     "original": "Hola mundo",
     "minusculas": "hola mundo",
@@ -255,20 +240,15 @@ GET https://vorodev.com/api/holamundo/es
 La API cuenta con una especificación **OpenAPI 3.1** y una interfaz visual interactiva impulsada por **Scalar** (con selector de temas y modo claro/oscuro) para explorar los endpoints y ejecutar pruebas en directo desde el navegador:
 
 - **Local**
-
   - **Interfaz interactiva:** `http://127.0.0.1:8000/docs/index.html`
-
   - **Contrato OpenAPI:** `http://127.0.0.1:8000/docs/openapi.yaml`
 
-
-- **Produccion**
-
+- **Producción**
   - **Interfaz interactiva:** [https://vorodev.com/api/holamundo/docs](https://vorodev.com/api/holamundo/docs)
-
   - **Contrato OpenAPI:** [https://vorodev.com/api/holamundo/docs/openapi.yaml](https://vorodev.com/api/holamundo/docs/openapi.yaml)
 
 
-En producción, publica `public/docs/index.html`, `public/docs/styles.css` y `public/docs/openapi.yaml` en el mismo directorio público que sirve la API bajo `/api/holamundo`. La interfaz Scalar carga el contrato mediante la ruta relativa `./openapi.yaml`, por lo que estos archivos deben permanecer juntos.
+En producción, publica `public/docs/index.html`, `public/docs/styles.css` y `public/docs/openapi.yaml` en el mismo directorio público. La interfaz Scalar carga el contrato mediante la ruta relativa `./openapi.yaml`, por lo que estos archivos deben permanecer juntos.
 
 ---
 
@@ -278,9 +258,9 @@ Todas las respuestas de error devuelven `Content-Type: application/json; charset
 
 | Código HTTP | Tipo de error | Descripción |
 | :--- | :--- | :--- |
-| `404 Not Found` | `IDIOMA_NO_SOPORTADO` | El código solicitado no existe. Incluye `idiomasDisponibles` en `detalles` |
+| `404 Not Found` | `IDIOMA_NO_SOPORTADO` | El código solicitado no existe en el catálogo. Incluye `idiomasDisponibles` en `detalles` |
 | `404 Not Found` | `ENDPOINT_NO_ENCONTRADO` | La ruta solicitada no está definida en el router |
-| `405 Method Not Allowed` | `METODO_NO_PERMITIDO` | Se utilizó un método distinto de `GET`. Incluye la cabecera `Allow: GET` |
+| `405 Method Not Allowed` | `METODO_NO_PERMITIDO` | Se utilizó un método HTTP no permitido para una ruta existente. Incluye la cabecera `Allow: GET` y `metodosPermitidos` en `detalles` |
 | `500 Internal Server Error` | `ERROR_INTERNO_DEL_SERVIDOR` | Error inesperado controlado por el manejador global de excepciones |
 
 
@@ -293,21 +273,26 @@ Todas las respuestas de error devuelven `Content-Type: application/json; charset
     "mensaje": "Código de idioma 'xx' no soportado.",
     "detalles": {
       "idiomasDisponibles": [
-        { "codigo": "es", "idioma": "Español" },
-        { "codigo": "ca", "idioma": "Català" },
-        { "codigo": "eu", "idioma": "Euskara" },
-        { "codigo": "gl", "idioma": "Galego" },
-        { "codigo": "va", "idioma": "Valencià" },
-        { "codigo": "de", "idioma": "Deutsch" },
-        { "codigo": "en", "idioma": "English" },
-        { "codigo": "fr", "idioma": "Français" },
-        { "codigo": "it", "idioma": "Italiano" },
-        { "codigo": "pt", "idioma": "Português" }
-      ]
+      { "codigo": "an", "idioma": "Aragonés", "nombre_castellano": "aragonés", "territorio": "Aragón" },
+      ...
+      { "codigo": "oc", "idioma": "Occitan", "nombre_castellano": "occitano", "territorio": "Valle de Arán, Cataluña'" },
+      { "codigo": "ast", "idioma": "Asturianu", "nombre_castellano": "asturiano", "territorio": "Asturias y áreas limítrofes" },
+      ...
+      { "codigo": "rmq", "idioma": "Caló", "nombre_castellano": "caló", "territorio": "Comunidades romaníes de España" },
+      { "codigo": "ca-valencia", "idioma": "Valencià", "nombre_castellano": "valenciano", "territorio": "Comunidad Valenciana" },
+      ...
+      { "codigo": "oc-aranes", "idioma": "Aranés", "nombre_castellano": "aranés", "territorio": "Valle de Arán, Cataluña" },
+      { "codigo": "an-x-ansotano", "idioma": "Ansotano", "nombre_castellano": "ansotano", "territorio": "Valle de Ansó, Aragón" },
+      ...
+      { "codigo": "pt-x-olivenza", "idioma": "Português oliventino", "nombre_castellano": "portugués oliventino", "territorio": "Olivenza, Extremadura" }
+    ]
     }
   }
 }
 ```
+
+> *Nota: El array `idiomasDisponibles` real contiene las 38 entradas; el ejemplo está abreviado.*
+
 
 ---
 
@@ -331,7 +316,7 @@ holamundo-api/
 │   └── favicon.ico
 ├── src/
 │   ├── Config/
-│   │   └── languages.php  # Diccionario de códigos de idioma, nombres y saludos base
+│   │   └── languages.php  # Catálogo de lenguas y variedades vinculadas a España
 │   ├── Controllers/
 │   │   └── HelloWorldController.php
 │   ├── Http/
@@ -341,7 +326,7 @@ holamundo-api/
 │       ├── GreetingService.php
 │       └── RequestLoggerService.php
 ├── vendor/                # Autoloader generado por Composer (ignorado en Git)
-├── logs/                  # Logs Mensuales anonimizados de las peticiones. Ficheros YYYYMM.jsonl (ignorado in Git)
+├── logs/                  # Logs mensuales anonimizados de las peticiones atendidas. Ficheros YYYYMM.jsonl (ignorado en Git)
 ├── .gitignore
 ├── composer.json
 ├── composer.lock
@@ -354,7 +339,7 @@ holamundo-api/
 
 ---
 
-## Registro de Peticiones y Estadísticas de Uso
+## Registro de peticiones y estadísticas de uso
 
 Las respuestas de la API se registran automáticamente a través de `RequestLoggerService` en archivos mensuales en formato JSON Lines (`logs/YYYYMM.jsonl`) dentro del directorio raíz privado (fuera de `public/`).
 
@@ -363,7 +348,7 @@ Las respuestas de la API se registran automáticamente a través de `RequestLogg
 - **Sin bloqueo:** Cualquier error de escritura en disco se captura de forma silenciosa para no interrumpir nunca las respuestas de la API.
 
 
-### Consultar Informes de Uso (CLI)
+### Consultar informes de uso (CLI)
 
 Puedes generar un informe resumen con el total de peticiones, IPs anonimizadas únicas, reparto de códigos HTTP y los endpoints más solicitados ejecutando `stats.php` desde la terminal:
 
@@ -372,12 +357,13 @@ Puedes generar un informe resumen con el total de peticiones, IPs anonimizadas �
 php stats.php
 
 # Ver informe de un mes concreto (YYYYMM)
-php stats.php 202611
+php stats.php 202612
 ```
 
 ---
 
-## Links
+## Enlaces
+
 
 - **Repositorio:** [https://github.com/vorodeveloper/holamundo-api](https://github.com/vorodeveloper/holamundo-api)
 
@@ -386,12 +372,21 @@ php stats.php 202611
 - **Documentación interactiva:** [https://vorodev.com/api/holamundo/docs/](https://vorodev.com/api/holamundo/docs/)
 
 - **Colección en Postman:** [https://www.postman.com/vorodev/vorodeveloper-apis](https://www.postman.com/vorodev/vorodeveloper-apis)
-
+- 
 ---
 
 ## Changelog
 
 Todos los cambios notables de este proyecto se documentan siguiendo el formato [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org).
+
+### v1.1.0 - 2026-12-04
+
+#### Modificado
+- Especialización de la API en lenguas y variedades regionales vinculadas a España. Se retiran los idiomas internacionales
+- Ampliación del catálogo a 38 entradas de lenguas vivas y variedades regionales españolas
+- Inclusión de nuevos metadatos en las entradas del catálogo: código como clave, el nombre nativo (`idioma`), nombre en castellano (`nombre_castellano`), el saludo propiamente dicho (`saludo`) y el territorio asocido o donde se utiliza (`territorio`)
+- Actualización de las respuestas respuestas de `GET /`, `GET /idiomas` y `GET /{codigoIdioma}` con los nuevos metadatos
+- Actualización de la especificación OpenAPI a la versión `1.1.0`
 
 ### v1.0.0 - 2026-11-22
 
@@ -423,23 +418,23 @@ Todos los cambios notables de este proyecto se documentan siguiendo el formato [
 
 ¡Las contribuciones, sugerencias y mejoras son muy bienvenidas!
 
-Si quieres reportar un error, proponer una nueva funcionalidad o ayudar a ampliar `Hola Mundo API` con nuevos idiomas y saludos, puedes participar de varias formas:
+Si quieres reportar un error, proponer una nueva funcionalidad o ayudar a ampliar `Hola Mundo API` con nuevas variedades o mejoras en los saludos, puedes participar de varias formas:
 
-- **Proponer un idioma:** Abre un [Issue](https://github.com/vorodeveloper/holamundo-api/issues) indicando el código del idioma, el nombre nativo y el saludo base.
+- **Proponer un idioma:** Abre un [Issue](https://github.com/vorodeveloper/holamundo-api/issues) indicando el código, el nombre nativo, el nombre en castellano, el saludo y el territorio asociado
 
-- **Enviar un Pull Request:** Haz un *fork* del repositorio, añade el nuevo código de idioma, su nombre nativo y el saludo base en `src/Config/idiomas.php`, y abre un *Pull Request*.
+- **Enviar un Pull Request:** Haz un *fork* del repositorio, añade o ajusta la entrada en `src/Config/languages.php` y abre un *Pull Request*
 
-- **Compartir sugerencias:** Si utilizas esta API en alguno de tus proyectos o tienes ideas para mejorarla, cuéntanoslo a través de los GitHub [Issues](https://github.com/vorodeveloper/holamundo-api/issues) o escribiendo a [apidev@vorodeveloper.com](mailto:apidev@vorodeveloper.com).
+- **Compartir sugerencias:** Si utilizas esta API en alguno de tus proyectos o tienes ideas para mejorarla, cuéntanoslo a través de los GitHub [Issues](https://github.com/vorodeveloper/holamundo-api/issues) o escribiendo a [apidev@vorodeveloper.com](mailto:apidev@vorodeveloper.com)
 
 ---
 
 ## Atribución y Términos de Uso
 
-- **Código Fuente:** Licenciado bajo **Apache License 2.0**. Si redistribuyes o modificas este código, debes conservar los avisos originales de `copyright`, `licencia` y el archivo `NOTICE` (`Powered by VoroDeveloper - https://vorodeveloper.com`).
+- **Código Fuente:** Licenciado bajo **Apache License 2.0**. Si redistribuyes o modificas este código, debes conservar los avisos originales de `copyright`, `licencia` y el archivo `NOTICE` (`Powered by VoroDeveloper - https://vorodeveloper.com`)
 
-- **API Pública Alojada (`vorodev.com`):** El uso de la API es gratuito para proyectos personales y comerciales. Si integras nuestros endpoints para ser utilizados en una web o aplicación pública, es necesario incluir una atribución visible a [VoroDeveloper](https://vorodeveloper.com) en los créditos, pie de página o sección "Acerca de" de tu aplicación (por ejemplo, *"Powered by VoroDeveloper"*).
+- **API Pública Alojada (`vorodev.com`):** El uso de la API es gratuito para proyectos personales y comerciales. Si integras nuestros endpoints para ser utilizados en una web o aplicación pública, es necesario incluir una atribución visible a [VoroDeveloper](https://vorodeveloper.com) en los créditos, pie de página o sección "Acerca de" de tu aplicación (por ejemplo, *"Powered by VoroDeveloper"*)
 
-- **Privacidad y Registros:** Se registran métricas básicas y anonimizadas de las peticiones (incluyendo direcciones IP enmascaradas, endpoints solicitados y códigos de estado HTTP) únicamente con fines de monitorización del servicio, estadísticas de uso y prevención de abusos.
+- **Privacidad y Registros:** Se registran métricas básicas de las peticiones (incluyendo direcciones IP enmascaradas, endpoints solicitados y códigos de estado HTTP) únicamente con fines de monitorización del servicio, estadísticas de uso y prevención de abusos
 
 ---
 
@@ -451,4 +446,4 @@ This project is licensed under the **Apache License 2.0**. See the [LICENSE](LIC
 
 ---
 
-*Última modificación: Noviembre 2026*
+*Última modificación: Diciembre 2026*

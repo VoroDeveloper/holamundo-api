@@ -18,14 +18,23 @@ openapi: 3.1.0
 
 info:
   title: Hola Mundo API
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    API REST ligera desarrollada en PHP puro que ofrece el saludo «Hola mundo»
-    en 10 idiomas (Español (es), Català (ca), Euskara (eu), Galego (gl),Valencià (va),
-    Deutsch (de), English (en), Français (fr), Italiano (it), Português (pt)).
-    Devuelve cada saludo en formato JSON, en cuatro variantes tipográficas
-    (Normal, minúsculas, Tipo Título, MAYUSCULAS).
-    El servicio y el uso de la API alojada en vorodev.com es gratuito.
+    API REST desarrollada en PHP puro dedicada a generar el clásico saludo «Hola mundo»
+    en el mosaico de lenguas, dialectos y hablas locales vinculados históricamente a España.
+
+    **Hola Mundo API** reúne un catálogo especializado de **38 variedades lingüísticas** 
+    organizadas bajo estándares internacionales (BCP 47 / RFC 5646):
+    - **6 lenguas con código ISO 639-1** (`an`, `ca`, `es`, `eu`, `gl`, `oc`).
+    - **6 lenguas con código ISO 639-3** (`ast`, `ext`, `fax`, `lad`, `rif`, `rmq`).
+    - **3 variantes registradas en IANA** (`ca-valencia`, `eu-biscayan`, `oc-aranes`).
+    - **23 variedades dialectales y hablas locales** mediante etiquetas privadas `-x-` (`an-x-cheso`, `es-x-andaluz`, `eu-x-zuberoa`, `pt-x-olivenza`, etc.).
+
+    Las respuestas individuales de saludo incluyen el autónimo de la lengua, su
+    denominación en castellano, el territorio asociado y el saludo con sus variantes
+    tipográficas (Normal, minúsculas, Tipo Titulo y MAYÚSCULAS). El listado del catálogo 
+    ofrece los metadatos lingüísticos y territoriales.
+    El servicio alojado en vorodev.com es gratuito y de libre acceso.
   termsOfService: https://github.com/vorodeveloper/holamundo-api#atribución-y-términos-de-uso
   contact:
     name: VoroDeveloper
@@ -41,19 +50,19 @@ servers:
 
 tags:
   - name: Información general
-    description: Metadatos del servicio y recursos disponibles para comenzar a usar la API.
-  - name: Idiomas soportados
-    description: Consulta del catálogo de idiomas disponibles y sus códigos.
+    description: Metadatos del servicio, rutas disponibles y resumen del catálogo lingüístico.
+  - name: Lenguas y variedades
+    description: Consulta el catálogo completo de las 38 lenguas, dialectos y hablas locales vinculadas a España.
   - name: Saludos
-    description: Obtención de «Hola mundo» en un idioma concreto y en sus variantes tipográficas.
+    description: Obtención de «Hola mundo» en una lengua o variedad regional concreta.
 
 paths:
   /:
     get:
       tags:
         - Información general
-      summary: Información general de la API
-      description: Devuelve metadatos básicos del servicio, endpoints disponibles y el catálogo de idiomas soportados.
+      summary: Información general de Hola Mundo API
+      description: Devuelve los metadatos del servicio, las rutas activas y el listado completo de las 38 variedades lingüísticas soportadas.
       operationId: obtenerInfoApi
       responses:
         '200':
@@ -70,13 +79,16 @@ paths:
   /idiomas:
     get:
       tags:
-        - Idiomas soportados
-      summary: Listar idiomas disponibles
-      description: Devuelve el número total y la lista de códigos e idiomas soportados por la API.
+        - Lenguas y variedades
+      summary: Listar las 38 lenguas y variedades de España
+      description: >
+        Devuelve el catálogo completo ordenado por tipo de estándar (ISO 639-1, ISO 639-3,
+        variantes IANA y etiquetas privadas `-x-`), incluyendo su autónimo, nombre en
+        castellano y distribución geográfica.
       operationId: listarIdiomas
       responses:
         '200':
-          description: Lista de idiomas obtenida correctamente
+          description: Catálogo de lenguas y variedades obtenido correctamente
           content:
             application/json:
               schema:
@@ -90,40 +102,73 @@ paths:
     get:
       tags:
         - Saludos
-      summary: Obtener saludo por idioma
+      summary: Obtener «Hola mundo» en una lengua o variedad regional
       description: >
-        Devuelve el saludo «Hola mundo» en el idioma especificado junto con sus
-        variantes tipográficas. El parámetro no distingue entre mayúsculas y minúsculas.
+        Devuelve el saludo «Hola mundo» adaptado a la lengua, dialecto o habla local
+        indicada, junto con sus variantes tipográficas y su territorio.
+        Admite códigos ISO 639-1 (`gl`), ISO 639-3 (`ast`), variantes IANA (`oc-aranes`)
+        y etiquetas privadas (`es-x-canario`). No distingue entre mayúsculas y minúsculas.
       operationId: obtenerSaludoPorIdioma
       parameters:
         - name: codigoIdioma
           in: path
           required: true
-          description: Código internacional del idioma (ISO 639-1 / BCP 47).
+          description: >
+            Identificador BCP 47 del catálogo (ISO 639-1, ISO 639-3, variante IANA o
+            etiqueta privada con `-x-`). Insensible a mayúsculas.
           schema:
             type: string
-            enum:
-              - es
-              - ca
-              - eu
-              - gl
-              - va
-              - de
-              - en
-              - fr
-              - it
-              - pt
-            examples:
-              - es
+            pattern: '^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8}|-x(?:-[a-zA-Z0-9]{1,8})+)*$'
+          examples:
+            castellano:
+              summary: Español (ISO 639-1)
+              value: es
+            asturiano:
+              summary: Asturiano (ISO 639-3)
+              value: ast
+            aranes:
+              summary: Aranés (Variante IANA)
+              value: oc-aranes
+            suletino:
+              summary: Euskera suletino (Etiqueta privada)
+              value: eu-x-zuberoa
+            fala:
+              summary: A Fala de Extremadura (ISO 639-3)
+              value: fax
       responses:
         '200':
-          description: Saludo encontrado y formateado correctamente
+          description: Saludo regional encontrado y formateado correctamente
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SaludoResponse'
+              examples:
+                asturiano:
+                  summary: Ejemplo en asturiano (ast)
+                  value:
+                    codigo: ast
+                    idioma: Asturianu
+                    nombre_castellano: asturiano
+                    territorio: Asturias y áreas limítrofes
+                    saludo:
+                      original: Hola mundu
+                      minusculas: hola mundu
+                      titulo: Hola Mundu
+                      mayusculas: HOLA MUNDU
+                aranes:
+                  summary: Ejemplo en aranés (oc-aranes)
+                  value:
+                    codigo: oc-aranes
+                    idioma: Aranés
+                    nombre_castellano: aranés
+                    territorio: Valle de Arán, Cataluña
+                    saludo:
+                      original: Bon dia, mon
+                      minusculas: bon dia, mon
+                      titulo: Bon Dia, Mon
+                      mayusculas: BON DIA, MON
         '404':
-          description: Código de idioma no soportado
+          description: Código de lengua o variedad no incluido en el catálogo
           content:
             application/json:
               schema:
@@ -144,9 +189,9 @@ components:
       properties:
         servicio:
           type: string
-          description: Nombre del servicio.
+          description: Nombre oficial del servicio.
           examples:
-            - Hola mundo API
+            - Hola Mundo API
         endpoints:
           type: object
           required:
@@ -161,17 +206,17 @@ components:
                 - /
             listadoIdiomas:
               type: string
-              description: Ruta para listar los idiomas disponibles.
+              description: Ruta para listar las 38 lenguas y variedades disponibles.
               examples:
                 - /idiomas
             obtenerSaludo:
               type: string
-              description: Plantilla de ruta para obtener un saludo por idioma.
+              description: Plantilla de ruta para obtener un saludo por código lingüístico.
               examples:
                 - /{codigoIdioma}
         idiomasDisponibles:
           type: array
-          description: Idiomas admitidos por la API.
+          description: Catálogo de lenguas y variedades admitidas por la API.
           items:
             $ref: '#/components/schemas/IdiomaItem'
 
@@ -180,23 +225,37 @@ components:
       required:
         - codigo
         - idioma
+        - nombre_castellano
+        - territorio
       properties:
         codigo:
           type: string
-          description: Código internacional del idioma.
+          description: Código ISO 639-1, ISO 639-3, variante IANA o etiqueta privada BCP 47.
           examples:
-            - es
+            - ca-valencia
         idioma:
           type: string
-          description: Nombre nativo del idioma.
+          description: Autónimo (nombre de la lengua o variedad en su propio idioma).
           examples:
-            - Español
+            - Valencià
+        nombre_castellano:
+          type: string
+          description: Denominación de la lengua o variedad en castellano.
+          examples:
+            - valenciano
+        territorio:
+          type: string
+          description: Ámbito geográfico o histórico asociado en España.
+          examples:
+            - Comunidad Valenciana
 
     SaludoResponse:
       type: object
       required:
         - codigo
         - idioma
+        - nombre_castellano
+        - territorio
         - saludo
       properties:
         codigo:
@@ -207,6 +266,14 @@ components:
           type: string
           examples:
             - Español
+        nombre_castellano:
+          type: string
+          examples:
+            - español
+        territorio:
+          type: string
+          examples:
+            - Toda España
         saludo:
           type: object
           required:
@@ -244,9 +311,9 @@ components:
       properties:
         total:
           type: integer
-          description: Cantidad total de idiomas disponibles.
+          description: Cantidad total de lenguas y variedades incluidas en el catálogo.
           examples:
-            - 10
+            - 38
         idiomas:
           type: array
           items:
@@ -271,6 +338,16 @@ components:
               type: string
               examples:
                 - Endpoint no encontrado.
+            detalles:
+              type: object
+              properties:
+                metodosPermitidos:
+                  type: array
+                  description: Métodos HTTP admitidos por el endpoint.
+                  items:
+                    type: string
+                  examples:
+                    - [GET]
 
     ErrorIdiomaNoSoportado:
       type: object

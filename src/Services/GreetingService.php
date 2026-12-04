@@ -22,7 +22,7 @@ namespace App\Services;
 
 final class GreetingService
 {
-    /** @var array<string, array{idioma: string, saludo: string}> */
+    /** @var array<string, array{idioma: string, nombre_castellano: string, saludo: string, territorio: string}> */
     private array $languages;
 
     public function __construct()
@@ -34,6 +34,8 @@ final class GreetingService
      * @return array{
      *     codigo: string,
      *     idioma: string,
+     *     nombre_castellano: string,
+     *     territorio: string,
      *     saludo: array{
      *         original: string,
      *         minusculas: string,
@@ -50,11 +52,14 @@ final class GreetingService
             return null;
         }
 
-        $baseGreeting = $this->languages[$normalizedCode]['saludo'];
+        $language = $this->languages[$normalizedCode];
+        $baseGreeting = $language['saludo'];
 
         return [
             'codigo' => $normalizedCode,
-            'idioma' => $this->languages[$normalizedCode]['idioma'],
+            'idioma' => $language['idioma'],
+            'nombre_castellano' => $language['nombre_castellano'],
+            'territorio' => $language['territorio'],
             'saludo' => [
                 'original' => $baseGreeting,
                 'minusculas' => mb_strtolower($baseGreeting, 'UTF-8'),
@@ -65,7 +70,7 @@ final class GreetingService
     }
 
     /**
-     * @return list<array{codigo: string, idioma: string}>
+     * @return list<array{codigo: string, idioma: string, nombre_castellano: string, territorio: string}>
      */
     public function getSupportedLanguages(): array
     {
@@ -75,6 +80,8 @@ final class GreetingService
             $supported[] = [
                 'codigo' => $code,
                 'idioma' => $info['idioma'],
+                'nombre_castellano' => $info['nombre_castellano'],
+                'territorio' => $info['territorio'],
             ];
         }
 

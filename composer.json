@@ -1,6 +1,6 @@
 {
     "name": "vorodeveloper/holamundo-api",
-    "description": "API REST estándar en PHP puro para saludos multiidioma",
+    "description": "API REST en PHP puro para saludos en lenguas, variedades y sistemas de comunicación vinculados a España",
     "type": "project",
     "license": "Apache-2.0",
     "homepage": "https://vorodev.com",
